@@ -1,0 +1,29 @@
+.venv/
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[codz]
+*$py.class
+
+# SQLite database files
+*.sqlite
+*.sqlite3
+*.db
+
+# SQLite temporary journal and WAL files
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+
+.pytest_cache/
+
+# Ignore all environment variable files
+.env*
+
+# Allow committing a template file with dummy values
+!.env.example
