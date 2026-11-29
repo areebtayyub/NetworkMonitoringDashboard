@@ -63,9 +63,49 @@ def get_device(device_id : int) -> tuple | None:
     finally:
         con.close()
 
-if __name__ == "__main__":
-    device = get_device(-1)
-    if device is None:
-        print("Device not found")
-    else:
-        print(device)
+def delete_device(device_id : int) -> bool:
+    con = get_connection()
+    if con is None:
+        return False
+
+    try:
+        cur = con.cursor()
+        cur.execute("DELETE FROM devices WHERE device_id = ?", (device_id,))
+        if cur.rowcount == 1:
+            con.commit()
+            return True
+        else:
+            return False
+        
+        
+    except Error as e:
+        print(f"Unable to delete device: {e}")
+        return False
+    finally:
+        con.close()
+
+
+def update_device_status(device_id : int, status : str, latency : float | None, last_checked : str) -> bool:
+    con = get_connection()
+    if con is None:
+        return False
+
+    try:
+        cur = con.cursor()
+        cur.execute("""
+        UPDATE devices 
+        SET status = ?, latency = ?, last_checked = ?
+        WHERE device_id = ?
+        """,(status, latency, last_checked, device_id))
+        if cur.rowcount == 1:
+            con.commit()
+            return True
+        else:
+            return False
+    except Error as e:
+        print(f"Unable to update status: {e}")
+        return False
+    finally:
+        con.close()
+
+
