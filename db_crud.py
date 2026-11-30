@@ -107,5 +107,3 @@ def update_device_status(device_id : int, status : str, latency : float | None, 
         return False
     finally:
         con.close()
-
-
