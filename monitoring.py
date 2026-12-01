@@ -1,19 +1,22 @@
-from db_crud import get_device, update_device_status,get_all_devices
-from network_operations import ping_device
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
-def monitor_device(device_id : int) -> bool:
-    device = get_device(device_id)
-    if device is None:
-        return False 
+from db_crud import get_all_devices, get_device, update_device_status
+from network_operations import ping_device
+
+
+def monitor_device(device_id: int) -> str:
+    response, device = get_device(device_id)
+    if response != "success":
+        return response
 
     ping = ping_device(device[2])
 
     if ping is None:
-        return False 
+        return "error"
     status, latency = ping
-    current_datetime = datetime.now(timezone.utc).isoformat()
-    return update_device_status(device_id,status,latency,current_datetime)
+    current_datetime = datetime.now(UTC).isoformat()
+    return update_device_status(device_id, status, latency, current_datetime)
+
 
 def monitor_all_devices() -> dict[str, int] | None:
     devices = get_all_devices()
@@ -26,10 +29,9 @@ def monitor_all_devices() -> dict[str, int] | None:
 
     for device in devices:
         monitor = monitor_device(device[0])
-        if monitor:
+        if monitor == "success":
             successful += 1
         else:
-            failed +=1
-        
+            failed += 1
 
-    return {"total": total, "successful" : successful, "failed" : failed}
+    return {"total": total, "successful": successful, "failed": failed}

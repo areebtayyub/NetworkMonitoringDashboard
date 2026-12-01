@@ -1,6 +1,7 @@
 import sqlite3
 from sqlite3 import Connection, Error
 
+
 def get_connection() -> Connection | None:
     try:
         con = sqlite3.connect("network_monitor.db")
@@ -13,8 +14,8 @@ def get_connection() -> Connection | None:
 def initialize_database() -> None:
     con = get_connection()
     if con is None:
-        return 
-    
+        return
+
     try:
         cur = con.cursor()
         cur.execute("""

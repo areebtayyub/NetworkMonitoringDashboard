@@ -1,33 +1,45 @@
-from database import get_connection
+import sqlite3
 from sqlite3 import Error, IntegrityError
 
+from database import get_connection
 
-def add_device(device_name : str , ip_address : str, description : str | None = None) -> bool:
+
+def add_device(
+    device_name: str, ip_address: str, description: str | None = None
+) -> str:
     con = get_connection()
     if con is None:
-        return False
-    
+        return "error"
+
     try:
         cur = con.cursor()
 
-        cur.execute("""
+        cur.execute(
+            """
             INSERT INTO devices(
             device_name,
             ip_address,
             description) 
             VALUES (?, ?, ?)
-        """, (device_name,ip_address,description))
+        """,
+            (device_name, ip_address, description),
+        )
 
         con.commit()
-        return True
+        return "created"
     except IntegrityError as e:
-        print(f"Integrity error occurred: {e}")
-        return False
+        if e.sqlite_errorcode == sqlite3.SQLITE_CONSTRAINT_UNIQUE:
+            print(f"Duplicate IP address: {ip_address}")
+            return "duplicate"
+        else:
+            print(f"Integrity error occurred: {e}")
+            return "error"
     except Error as e:
         print(f"Unable to insert device: {e}")
-        return False
+        return "error"
     finally:
         con.close()
+
 
 def get_all_devices() -> list[tuple] | None:
     con = get_connection()
@@ -37,73 +49,81 @@ def get_all_devices() -> list[tuple] | None:
     try:
         cur = con.cursor()
         cur.execute("SELECT * FROM devices")
-        devices : list[tuple] = cur.fetchall()
+        devices: list[tuple] = cur.fetchall()
         return devices
-    
+
     except Error as e:
         print(f"Unable to get all devices: {e}")
         return None
     finally:
         con.close()
 
-def get_device(device_id : int) -> tuple | None:
+
+def get_device(device_id: int) -> tuple[str, tuple | None]:
     con = get_connection()
     if con is None:
-        return None
+        return ("error", None)
 
     try:
         cur = con.cursor()
         cur.execute("SELECT * FROM devices WHERE device_id = ?", (device_id,))
         device = cur.fetchone()
-        return device
-    
+        if device is None:
+            return ("not_found", None)
+        return ("success", device)
+
     except Error as e:
         print(f"Unable to get device: {e}")
-        return None
+        return ("error", None)
     finally:
         con.close()
 
-def delete_device(device_id : int) -> bool:
+
+def delete_device(device_id: int) -> str:
     con = get_connection()
     if con is None:
-        return False
+        return "error"
 
     try:
         cur = con.cursor()
         cur.execute("DELETE FROM devices WHERE device_id = ?", (device_id,))
         if cur.rowcount == 1:
             con.commit()
-            return True
+            return "deleted"
         else:
-            return False
-        
-        
+            return "not_found"
+
     except Error as e:
         print(f"Unable to delete device: {e}")
-        return False
+        return "error"
     finally:
         con.close()
 
 
-def update_device_status(device_id : int, status : str, latency : float | None, last_checked : str) -> bool:
+def update_device_status(
+    device_id: int, status: str, latency: float | None, last_checked: str
+) -> str:
     con = get_connection()
     if con is None:
-        return False
+        return "error"
 
     try:
         cur = con.cursor()
-        cur.execute("""
+        cur.execute(
+            """
         UPDATE devices 
         SET status = ?, latency = ?, last_checked = ?
         WHERE device_id = ?
-        """,(status, latency, last_checked, device_id))
+        """,
+            (status, latency, last_checked, device_id),
+        )
         if cur.rowcount == 1:
             con.commit()
-            return True
+            return "success"
         else:
-            return False
+            return "not_found"
     except Error as e:
         print(f"Unable to update status: {e}")
-        return False
+        return "error"
     finally:
         con.close()
