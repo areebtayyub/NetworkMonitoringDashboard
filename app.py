@@ -1,4 +1,4 @@
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, request, render_template
 
 from database import initialize_database
 from db_crud import add_device, delete_device, get_all_devices, get_device
@@ -10,7 +10,7 @@ app.json.sort_keys = False
 
 @app.route("/", methods=["GET"])
 def get_homepage():
-    return jsonify({"message" : "Welcome to the Network Monitoring Dashboard"})
+    return render_template("index.html")
 
 def device_to_dict(device: tuple) -> dict[str, int | str | float | None]:
     return {

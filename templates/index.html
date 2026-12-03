@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Network Monitoring Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css')}}">
+  <script src="{{ url_for('static', filename='js/dashboard.js')}}" defer></script>
+</head>
+<body>
+  <header>
+    <h1>Network Monitoring Dashboard</h1>
+    <p>Monitor and manage your network devices</p>
+  </header>
+
+  <main>
+    <section class="summary-cards">
+        <div class="summary-card">
+            <h3>Total</h3>
+            <p id="total-devices">0</p>
+        </div>
+        <div class="summary-card">
+            <h3>Reachable</h3>
+            <p id="reachable-devices">0</p>
+        </div>
+        <div class="summary-card">
+            <h3>Unreachable</h3>
+            <p id="unreachable-devices">0</p>
+        </div>
+        <div class="summary-card">
+            <h3>Not Checked</h3>
+            <p id="not-checked-devices">0</p>
+        </div>
+    </section>
+    <section class="registered-devices">
+        <h2>Registered Devices</h2>
+        <button type="button" id="add-device-btn">Add Device</button>
+        <button type="button" id="refresh-status-btn">Refresh Status</button>
+        <form id="add-device-form" hidden>
+            <label for="device-name">Device Name: </label>
+            <input type="text" id="device-name" name="device_name" placeholder="Computer" required>
+            <label for="ip-address">IP Address: </label>
+            <input type="text" id="ip-address" name="ip_address" placeholder="192.168.1.1" required>
+            <label for="description">Description: </label>
+            <input type="text" id="description" name="description" placeholder="My Personal Computer">
+            <button type="submit" id="save-device-btn">Save Device</button>
+            <button type="button" id="cancel-btn">Cancel</button>
+        </form>
+
+        <p id="feedback-message" aria-live="polite"></p>
+
+        <section class="device-table-container">
+        <table class="device-table">
+            <thead>
+                <tr>
+                    <th scope="col">Name</th>
+                    <th scope="col">IP Address</th>
+                    <th scope="col">Description</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Latency</th>
+                    <th scope="col">Last Checked</th>
+                    <th scope="col">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="device-table-body">
+                <tr>
+                    <td colspan="7">Loading devices...</td>
+                </tr>
+            </tbody>
+        </table>
+        </section>
+    </section>
+  </main>
+
+  <footer>
+    
+  </footer>
+
+</body>
+</html>
