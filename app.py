@@ -1,4 +1,6 @@
-from flask import Flask, jsonify, request, render_template
+from threading import Lock
+
+from flask import Flask, render_template, request
 
 from database import initialize_database
 from db_crud import add_device, delete_device, get_all_devices, get_device
@@ -8,9 +10,13 @@ from validation import validate_ip_address
 app = Flask(__name__)
 app.json.sort_keys = False
 
+monitoring_lock = Lock()
+
+
 @app.route("/", methods=["GET"])
 def get_homepage():
     return render_template("index.html")
+
 
 def device_to_dict(device: tuple) -> dict[str, int | str | float | None]:
     return {
@@ -114,23 +120,37 @@ def remove_device(device_id: int):
 
 @app.route("/api/devices/<int:device_id>/monitor", methods=["POST"])
 def monitor_single_device(device_id: int):
-    response = monitor_device(device_id)
 
-    if response == "success":
-        return {"message": "Device monitoring completed successfully"}, 200
-    elif response == "not_found":
-        return {"error": "Device not found"}, 404
-    else:
-        return {"error": "Unable to monitor device"}, 500
+    if not monitoring_lock.acquire(blocking=False):
+        return {"error": "Monitoring is already in progress"}, 409
+
+    try:
+        response = monitor_device(device_id)
+
+        if response == "success":
+            return {"message": "Device monitoring completed successfully"}, 200
+        elif response == "not_found":
+            return {"error": "Device not found"}, 404
+        else:
+            return {"error": "Unable to monitor device"}, 500
+    finally:
+        monitoring_lock.release()
 
 
 @app.route("/api/monitor", methods=["POST"])
 def monitor_devices():
-    response = monitor_all_devices()
-    if response is None:
-        return {"error": "Unable to monitor devices"}, 500
 
-    return response, 200
+    if not monitoring_lock.acquire(blocking=False):
+        return {"error": "Monitoring is already in progress"}, 409
+
+    try:
+        response = monitor_all_devices()
+        if response is None:
+            return {"error": "Unable to monitor devices"}, 500
+
+        return response, 200
+    finally:
+        monitoring_lock.release()
 
 
 if __name__ == "__main__":

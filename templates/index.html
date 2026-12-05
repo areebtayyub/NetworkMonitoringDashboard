@@ -36,6 +36,7 @@
         <h2>Registered Devices</h2>
         <button type="button" id="add-device-btn">Add Device</button>
         <button type="button" id="refresh-status-btn">Refresh Status</button>
+        <p id="feedback-message" aria-live="polite"></p>
         <form id="add-device-form" hidden>
             <label for="device-name">Device Name: </label>
             <input type="text" id="device-name" name="device_name" placeholder="Computer" required>
@@ -46,8 +47,6 @@
             <button type="submit" id="save-device-btn">Save Device</button>
             <button type="button" id="cancel-btn">Cancel</button>
         </form>
-
-        <p id="feedback-message" aria-live="polite"></p>
 
         <section class="device-table-container">
         <table class="device-table">
