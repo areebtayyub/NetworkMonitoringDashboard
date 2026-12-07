@@ -27,3 +27,9 @@ __pycache__/
 
 # Allow committing a template file with dummy values
 !.env.example
+
+# Code coverage
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml

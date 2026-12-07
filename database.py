@@ -1,10 +1,13 @@
 import sqlite3
+from pathlib import Path
 from sqlite3 import Connection, Error
+
+DATABASE_PATH = Path(__file__).resolve().parent / "network_monitor.db"
 
 
 def get_connection() -> Connection | None:
     try:
-        con = sqlite3.connect("network_monitor.db")
+        con = sqlite3.connect(DATABASE_PATH)
         return con
     except Error as e:
         print(f"Error connecting to the database: {e}")
