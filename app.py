@@ -155,4 +155,4 @@ def monitor_devices():
 
 if __name__ == "__main__":
     initialize_database()
-    app.run(debug=True)
+    app.run(host="127.0.0.1", debug=False)

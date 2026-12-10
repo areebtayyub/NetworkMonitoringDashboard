@@ -9,6 +9,9 @@ __pycache__/
 *.sqlite3
 *.db
 
+# IDE settings
+.vscode/
+
 # SQLite temporary journal and WAL files
 *.sqlite3-journal
 *.sqlite3-wal
